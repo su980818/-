@@ -642,10 +642,10 @@
 
     <tr>
       <td class="when">2026.07 – 현재</td>
-      <td>리뷰 AOS 구조화 기반 추천 연구<span class="sub">리뷰에서 추출한 Aspect·Opinion·Sentiment로 사용자·아이템 표현 강화 · 평점 예측 · 다음 아이템 추천 · 검증 가능한 설명</span></td>
+      <td>비정형 리뷰 정형화(AOS) 기반 설명 가능한 추천 연구<span class="sub">LLM으로 리뷰를 Aspect·Opinion·Sentiment로 정형화 · 평점 예측 · 다음 아이템 추천 성능 향상 · 검증 가능한 설명</span></td>
       <td class="note">연구 주도 · 논문 작성 중</td>
     </tr>
-      
+
     <tr>
       <td class="when">2026.01 – 2027.01</td>
       <td>뉴스-컨텐츠 그래프 기반 실시간 미디어 추천 연구<span class="sub">영화 메타데이터 파싱 · RSS 뉴스 실시간 수집</span></td>
@@ -708,6 +708,9 @@
     </div>
   </article>
 
+
+
+
   <!-- 2. 리뷰 AOS 기반 추천 -->
   <article class="entry" id="p-xai">
     <aside class="meta">
@@ -715,31 +718,32 @@
       <span class="role">연구 주도 · 석사 학위 연구<br>논문 작성 중</span>
       <div class="tags">
         <span class="tag domain">Review-based RecSys</span>
-        <span class="tag domain">Explainable RecSys</span>
         <span class="tag domain">Rating · Next-item</span>
         <span class="tag tech">#Graph RecSys</span>
         <span class="tag tech">#Sequential RecSys</span>
       </div>
     </aside>
     <div class="body">
-      <h3>리뷰 AOS 구조화 기반 추천: 평점 예측 · 다음 아이템 추천 · 검증 가능한 설명</h3>
-      <p>리뷰를 통째로 임베딩하는 기존 방식은 사용자가 <b>무엇을(Aspect)·어떻게(Sentiment)·왜(Opinion)</b> 평가했는지를 구조적으로 쓰지 못합니다. 리뷰를 LLM으로 AOS triplet으로 구조화해 사용자·아이템 표현을 강화하고, 같은 표현으로 평점 예측, 다음 아이템 추천, 설명을 함께 다루는 연구입니다.</p>
+      <h3>비정형 리뷰의 AOS 정형화를 통한 평점 예측 · 다음 아이템 추천 성능 향상</h3>
+      <p>리뷰 전체를 임베딩하는 기존 방식은 사용자가 <b>무엇을(Aspect)·어떻게(Sentiment)·왜(Opinion)</b> 평가했는지를 구조적으로 쓰지 못합니다. 비정형 리뷰 텍스트를 LLM으로 AOS triplet으로 정형화하고, 이를 학습한 사용자·아이템 표현으로 평점 예측과 다음 아이템 추천 성능을 함께 높인 연구입니다.</p>
       <h4>수행 내용</h4>
       <ul>
-        <li><b>LLM AOS 태거</b> — LLaMA-3.1-8B를 LoRA로 학습하고 도메인별로 적응시켜, 4개 데이터셋(Amazon-Book·Yelp·Beauty·Sports) 리뷰 약 190만 건을 (Aspect, Opinion, Sentiment)로 구조화.</li>
-        <li><b>AOS 기반 표현 학습</b> — Sentiment를 edge 타입으로 둔 User–Aspect–Item 그래프(GNN)와 사용자·아이템 리뷰 이력 Transformer를 결합해 표현을 학습.</li>
+        <li><b>리뷰 정형화</b> — LLaMA-3.1-8B를 LoRA로 학습하고 도메인별로 적응시켜, 4개 데이터셋(Amazon-Book·Yelp·Beauty·Sports) 리뷰 약 190만 건을 (Aspect, Opinion, Sentiment)로 구조화.</li>
+        <li><b>표현 학습</b> — Sentiment를 edge 타입으로 둔 User–Aspect–Item 그래프(GNN)와 사용자·아이템 리뷰 이력 Transformer를 결합해 표현을 학습.</li>
+        <li><b>아이템 추천 모델</b> — 학습한 아이템 표현을 고정 feature로 Sequential 추천 모델의 아이템 임베딩에 더해 다음 아이템 추천에 활용.</li>
         <li><b>검증 가능한 설명</b> — 설명을 "이 사용자가 이 아이템에서 어떤 Aspect를 어떤 Sentiment로 말할까"라는 예측 문제로 바꿔, BLEU·ROUGE 대신 실제 리뷰의 AOS와 직접 채점.</li>
       </ul>
       <h4>결과 (진행 중)</h4>
       <ul>
-        <li class="result"><b>평점 예측</b> — 4개 데이터셋 모두 튜닝한 기준선(Bias·SVD++) 대비 RMSE를 유의하게 개선(95% CI).</li>
-        <li class="result"><b>다음 아이템 추천</b> — 학습한 아이템 표현을 더하면 4개 Backbone × 4개 데이터셋 <b>16개 조합 모두</b> Recall@10 향상. Beauty에서 SASRec 대비 <b>+12%</b>로 TIGER·ActionPiece·RPG 논문 값 상회.</li>
+        <li class="result"><b>평점 예측</b> — 비교 모델 20종을 포함해 4개 데이터셋 모두 가장 낮은 RMSE. 튜닝한 baseline 대비 유의하게 개선(95% CI).</li>
+        <li class="result"><b>다음 아이템 추천</b> — 4개 Backbone × 4개 데이터셋 <b>16개 조합 모두</b> Recall@10 향상. SASRec 대비 <b>+12~23%</b>, Beauty·Sports에서 TIGER·ActionPiece·RPG의 R@10 상회.</li>
+        <li class="result"><b>정형화의 효과</b> — AOS를 쓰지 않는 같은 구조의 대조군은 평점 예측이 4개 데이터셋에서 유의하게 나빠지고, 다음 아이템 추천 성능도 모든 조합에서 감소.</li>
+        <li class="result"><b>설명</b> — 생성한 설명이 실제 리뷰의 (Aspect, Sentiment)를 맞히는 정확도(pair F1)가 Amazon-Book·Yelp에서 기존 설명 생성 모델(MAPLE·PETER·EXP3RT 등)보다 높음(Amazon-Book <b>.328</b> vs 최고 .266).</li>
       </ul>
     </div>
   </article>
 
   
-
   
 
   <!-- 3. LG전자 산학 -->
